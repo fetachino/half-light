@@ -1,0 +1,9 @@
+node_modules/
+
+# build and editor noise
+.DS_Store
+Thumbs.db
+*.log
+
+# the compiled stylesheet is committed on purpose, so Pages needs no build step
+!css/

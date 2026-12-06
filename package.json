@@ -1,0 +1,16 @@
+{
+  "name": "half-light",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Half-Light — a field guide to the hours between day and night. Static site built with HTML, CSS and SCSS.",
+  "scripts": {
+    "build:css": "sass --style=compressed --source-map scss/main.scss css/main.css",
+    "watch:css": "sass --watch --style=expanded --source-map scss/main.scss css/main.css",
+    "build:icons": "node tools/make-icons.mjs",
+    "build": "npm run build:icons && npm run build:css",
+    "start": "npx --yes http-server . -p 4173 -c-1"
+  },
+  "devDependencies": {
+    "sass": "^1.80.0"
+  }
+}
