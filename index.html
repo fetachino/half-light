@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en" data-phase="golden" class="preload">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>Half-Light — A field guide to the hours between day and night</title>
+  <meta name="description" content="Half-Light is a field guide to twilight. Every colour and reading on this page is computed from the sun’s real position above the horizon.">
+  <meta name="author" content="Ahmed Balde">
+  <meta name="theme-color" content="#f2e0c6">
+
+  <!-- Icons -->
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/favicon.ico" sizes="32x32">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="assets/site.webmanifest">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Half-Light — A field guide to twilight">
+  <meta property="og:description" content="Six bands of light, one horizon. Every colour on this page is computed from the sun’s position above it.">
+
+  <link rel="stylesheet" href="css/main.css">
+
+  <!-- Only add the `js` class when scripting works, so a failed script
+       can never leave the page hiding its own content. -->
+  <script>document.documentElement.classList.add("js");</script>
+  <script src="js/main.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="site-header" id="site-header">
+    <div class="shell header__inner">
+      <a class="wordmark" href="#top" aria-label="Half-Light — back to top">
+        <svg class="wordmark__mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.35"/>
+          <path d="M3.4 12a8.6 8.6 0 0 1 17.2 0z" fill="currentColor"/>
+          <path d="M1 12h22" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+        </svg>
+        <span class="wordmark__text">Half-Light</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <ul class="site-nav__list" role="list">
+          <li><a class="site-nav__link" href="#phases">Phases</a></li>
+          <li><a class="site-nav__link" href="#notes">Field notes</a></li>
+          <li><a class="site-nav__link" href="#studies">Sky studies</a></li>
+          <li><a class="site-nav__link" href="#colophon">Colophon</a></li>
+        </ul>
+      </nav>
+
+      <p class="phase-chip">
+        <span class="phase-chip__dot" aria-hidden="true"></span>
+        <span id="chip-label">Golden hour</span>
+      </p>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <canvas class="hero__stars" id="starfield" aria-hidden="true"></canvas>
+      <div class="hero__sun" id="hero-sun" aria-hidden="true"></div>
+
+      <div class="shell hero__inner">
+        <p class="hero__eyebrow">An observatory for the in-between</p>
+
+        <h1 class="hero__title" id="hero-title">
+          The light is never<br>
+          the same <em>twice</em>.
+        </h1>
+
+        <p class="hero__lede">
+          Half-Light is a field guide to the forty-odd minutes when the sun stops
+          ruling and the sky starts inventing colour. Every reading here is computed
+          from the sun’s real position above the horizon.
+        </p>
+
+        <div class="hero__actions">
+          <a class="button button--primary" href="#phases">
+            Read the guide
+            <svg class="button__icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+              <path d="M2 8h11M9 4.2 12.8 8 9 11.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </a>
+          <button class="button button--ghost" type="button" id="locate-btn">
+            <svg class="button__icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+              <circle cx="8" cy="8" r="2.3" fill="none" stroke="currentColor" stroke-width="1.3"/>
+              <path d="M8 1v2.2M8 12.8V15M1 8h2.2M12.8 8H15" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+            </svg>
+            <span id="locate-label">Use my location</span>
+          </button>
+        </div>
+
+        <p class="hero__meta" id="hero-status">Computed on your device · nothing is sent anywhere</p>
+
+        <p class="hero__aside" id="coords">51.5° N · 0.1° W</p>
+      </div>
+    </section>
+
+    <section class="readout" aria-label="Live sky readings">
+      <div class="shell">
+        <div class="readout__grid">
+          <div class="readout__cell">
+            <span class="readout__label">Local reading</span>
+            <p class="readout__value"><span id="read-time">--:--</span></p>
+            <p class="readout__note" id="read-place">Reference sky · London</p>
+          </div>
+          <div class="readout__cell">
+            <span class="readout__label">Sun altitude</span>
+            <p class="readout__value"><span id="read-alt">—</span></p>
+            <p class="readout__note" id="read-alt-note">Degrees above the horizon</p>
+          </div>
+          <div class="readout__cell">
+            <span class="readout__label">Light</span>
+            <p class="readout__value readout__value--text"><span id="read-phase">—</span></p>
+            <p class="readout__note" id="read-phase-range">Awaiting the sky</p>
+          </div>
+          <div class="readout__cell">
+            <span class="readout__label">Next change</span>
+            <p class="readout__value"><span id="read-next">—</span></p>
+            <p class="readout__note" id="read-next-note">Calculating</p>
+          </div>
+        </div>
+
+        <div class="scrubber">
+          <div class="scrubber__head">
+            <label class="scrubber__label" for="scrubber">Move the sun</label>
+            <button class="link-button" type="button" id="now-btn" hidden>Return to now</button>
+            <output class="scrubber__value" id="scrub-value" for="scrubber">--:--</output>
+          </div>
+          <input class="scrubber__range" id="scrubber" type="range" min="0" max="1439" step="1" value="720"
+                 aria-describedby="scrub-help" aria-valuetext="Loading the sky">
+          <p class="scrubber__help" id="scrub-help">
+            Drag to travel through today. Every colour, every reading follows the sun —
+            which is the whole argument of this page, made four hundred times a minute.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="phases" aria-labelledby="phases-title">
+      <div class="shell">
+        <header class="section-head reveal">
+          <p class="section-head__index">01 — The six lights</p>
+          <h2 class="section-head__title" id="phases-title">A day, divided by degrees</h2>
+          <p class="section-head__lede">
+            Twilight is not one thing. Astronomers measure it in degrees below the
+            horizon, and the sky changes character at every six. Six bands, one day,
+            and a horizon that never quite settles.
+          </p>
+        </header>
+
+        <div class="horizon">
+          <div class="horizon__marker" id="horizon-marker"></div>
+          <div class="horizon__scale" aria-hidden="true">
+            <div class="horizon__ticks">
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <div class="horizon__labels">
+              <span>+6°</span>
+              <span>0°</span>
+              <span>−6°</span>
+              <span>−12°</span>
+              <span>−18°</span>
+            </div>
+          </div>
+        </div>
+
+        <ol class="phase-list reveal" role="list">
+          <li class="phase" data-phase-row="day">
+            <span class="phase__index">01</span>
+            <h3 class="phase__name">Day <span class="phase__live">Now</span></h3>
+            <p class="phase__range">Sun above 6°</p>
+            <p class="phase__desc">Hard light, honest shadow. Colour flattens and detail commits. Good for reading signs, hopeless for reading skies.</p>
+          </li>
+          <li class="phase" data-phase-row="golden">
+            <span class="phase__index">02</span>
+            <h3 class="phase__name">Golden hour <span class="phase__live">Now</span></h3>
+            <p class="phase__range">6° to 0°</p>
+            <p class="phase__desc">The sun rakes across the ground and everything becomes briefly expensive-looking. Photographers live here; so do painters, and so do people walking home slowly.</p>
+          </li>
+          <li class="phase" data-phase-row="civil">
+            <span class="phase__index">03</span>
+            <h3 class="phase__name">Civil twilight <span class="phase__live">Now</span></h3>
+            <p class="phase__range">0° to −6°</p>
+            <p class="phase__desc">Streetlights arrive but the sky still has answers. You can read a page outdoors for about ten more minutes, which is exactly the wrong amount of time to start one.</p>
+          </li>
+          <li class="phase" data-phase-row="nautical">
+            <span class="phase__index">04</span>
+            <h3 class="phase__name">Nautical twilight <span class="phase__live">Now</span></h3>
+            <p class="phase__range">−6° to −12°</p>
+            <p class="phase__desc">The horizon becomes an opinion. Sailors once steered by stars at this depth of dark, when sea and sky stopped agreeing where either of them ended.</p>
+          </li>
+          <li class="phase" data-phase-row="astronomical">
+            <span class="phase__index">05</span>
+            <h3 class="phase__name">Astronomical twilight <span class="phase__live">Now</span></h3>
+            <p class="phase__range">−12° to −18°</p>
+            <p class="phase__desc">The last sunlight leaves the upper atmosphere. Faint galaxies arrive, and so does the Milky Way if you are far enough from town. Most of the world is not.</p>
+          </li>
+          <li class="phase" data-phase-row="night">
+            <span class="phase__index">06</span>
+            <h3 class="phase__name">Night <span class="phase__live">Now</span></h3>
+            <p class="phase__range">Below −18°</p>
+            <p class="phase__desc">True dark. The sky becomes a document you can actually read, provided you stand still for longer than twenty minutes and let your eyes adjust.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section" id="notes" aria-labelledby="notes-title">
+      <div class="shell">
+        <header class="section-head reveal">
+          <p class="section-head__index">02 — Field notes</p>
+          <h2 class="section-head__title" id="notes-title">Three things worth knowing about the edge of the day</h2>
+          <p class="section-head__lede">
+            Short essays on the mechanics and the folklore of twilight, written
+            for people who look up on the way to the car.
+          </p>
+        </header>
+
+        <div class="notes__grid">
+          <article class="note note--lead reveal">
+            <p class="note__meta">Field note 01 · 4 min</p>
+            <h3 class="note__title">The thirty-minute lie</h3>
+            <div class="note__body">
+              <p>The number everyone quotes is wrong in a useful way. Twilight does not last a fixed half hour. At the equator it can be over in about twenty minutes; in the far north in June it never ends at all, and the sun merely dips out of sight and comes straight back.</p>
+              <p>The duration is a function of how steeply the sun crosses the horizon — near vertical in the tropics, almost horizontal at high latitudes. Astronomy does not care about our sense of occasion. It cares about geometry, and geometry is indifferent to romance.</p>
+              <p>What this means practically: the blue hour is a mid-latitude invention. In Reykjavík in June, evening twilight is not an hour at all; it is a condition the sky stays in for weeks, and the locals have a particular insomnia for it. In Nairobi, the same transition is brisk, businesslike, done.</p>
+              <p>Degree by degree, the sky is doing arithmetic. Our only job is to look up at the result.</p>
+            </div>
+            <p class="note__signature">Written at 52° N, where twilight is generous</p>
+          </article>
+
+          <div class="notes__aside">
+            <article class="note reveal">
+              <p class="note__meta">Field note 02 · 3 min</p>
+              <h3 class="note__title">Why the sky is a gradient, not a colour</h3>
+              <div class="note__body">
+                <p>Blue is not in the air. It is what survives the air.</p>
+                <p>Sunlight arrives white and is dismantled on the way down. Nitrogen and oxygen molecules are far smaller than the wavelength of visible light, so they scatter the short, blue end of the spectrum far more aggressively than the long, red end — roughly as one over the fourth power of wavelength, which is why the effect is dramatic rather than merely noticeable.</p>
+                <p>At noon, light crosses the thinnest slice of atmosphere and the scatter is spread evenly overhead: a single flat blue. At sunset it travels twenty to forty times further, and the blue is filtered out before it reaches you. What lands is the remainder — orange, then red, then the deep rose of the last few minutes.</p>
+                <p>Every evening, the atmosphere runs the experiment again. We simply happen to live inside the results.</p>
+              </div>
+            </article>
+
+            <article class="note reveal">
+              <p class="note__meta">Field note 03 · 2 min</p>
+              <h3 class="note__title">The blue hour is a photographer’s fiction</h3>
+              <div class="note__body">
+                <p>Strictly, there is no blue hour. There is a blue twenty minutes, then a different blue, then dark.</p>
+                <p>Search the phrase and you will find it defined as the period after sunset when the sky turns that specific cyan. There is no fixed band of degrees for it, no consensus on when it begins, and no agreement on when it ends. It is a working term that photographers inherited and quietly kept.</p>
+                <p>Which is fine. Names do not have to be scientific to be useful; they only have to be <em>shared</em>. What matters is that the thing being named is real: the sky does go blue after the sun has gone, for reasons that have nothing to do with sentiment and everything to do with scattering angles, ozone, and the geometry of the Earth’s shadow climbing into the east.</p>
+                <p>Call it what you like. Show up early.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="studies" aria-labelledby="studies-title">
+      <div class="shell">
+        <header class="section-head reveal">
+          <p class="section-head__index">03 — Sky studies</p>
+          <h2 class="section-head__title" id="studies-title">Six skies, painted in CSS</h2>
+          <p class="section-head__lede">
+            Each plate below is a stack of gradients: no photographs, no image files,
+            no waiting. A study in how much of the sky can be described with four
+            colour stops and a radial.
+          </p>
+        </header>
+
+        <div class="studies__grid">
+          <figure class="study reveal">
+            <div class="plate">
+              <div class="plate__sky" data-sky="golden" role="img" aria-label="A golden sky above a darkening horizon"></div>
+            </div>
+            <figcaption class="study__caption">
+              <span class="study__no">Study 01</span>
+              <span class="study__title">Golden hour</span>
+              <span class="study__meta">19:12 · sun at +3°</span>
+            </figcaption>
+          </figure>
+          <figure class="study reveal">
+            <div class="plate">
+              <div class="plate__sky" data-sky="civil" role="img" aria-label="A violet and rose civil twilight sky"></div>
+            </div>
+            <figcaption class="study__caption">
+              <span class="study__no">Study 02</span>
+              <span class="study__title">Civil twilight</span>
+              <span class="study__meta">20:26 · sun at −4°</span>
+            </figcaption>
+          </figure>
+          <figure class="study reveal">
+            <div class="plate">
+              <div class="plate__sky" data-sky="nautical" role="img" aria-label="A deep blue nautical twilight sky with a warm remnant at the horizon"></div>
+            </div>
+            <figcaption class="study__caption">
+              <span class="study__no">Study 03</span>
+              <span class="study__title">Nautical twilight</span>
+              <span class="study__meta">21:04 · sun at −9°</span>
+            </figcaption>
+          </figure>
+          <figure class="study reveal">
+            <div class="plate">
+              <div class="plate__sky" data-sky="astronomical" role="img" aria-label="A near-black astronomical twilight sky"></div>
+            </div>
+            <figcaption class="study__caption">
+              <span class="study__no">Study 04</span>
+              <span class="study__title">Astronomical twilight</span>
+              <span class="study__meta">21:38 · sun at −16°</span>
+            </figcaption>
+          </figure>
+          <figure class="study reveal">
+            <div class="plate">
+              <div class="plate__sky" data-sky="dawn" role="img" aria-label="A cool false dawn with a warm band at the horizon"></div>
+            </div>
+            <figcaption class="study__caption">
+              <span class="study__no">Study 05</span>
+              <span class="study__title">False dawn</span>
+              <span class="study__meta">04:12 · sun at −14°</span>
+            </figcaption>
+          </figure>
+          <figure class="study reveal">
+            <div class="plate">
+              <div class="plate__sky" data-sky="moonrise" role="img" aria-label="A moon rising in a dark blue sky"></div>
+            </div>
+            <figcaption class="study__caption">
+              <span class="study__no">Study 06</span>
+              <span class="study__title">Moonrise</span>
+              <span class="study__meta">23:40 · moon at +22°</span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--last" id="colophon" aria-labelledby="colophon-title">
+      <div class="shell colophon__grid">
+        <div class="colophon__intro reveal">
+          <p class="section-head__index">04 — Colophon</p>
+          <h2 class="colophon__title" id="colophon-title">Made of light and letters</h2>
+          <div class="prose">
+            <p>Half-Light is a static page: semantic HTML, hand-written SCSS compiled to CSS, and a small script that computes solar altitude with the standard low-precision solar position algorithm. No framework, no tracker, no network request after the first paint.</p>
+            <p>The palette is not a style choice so much as an output. Each of the six themes is a set of design tokens, and the tokens you are looking at were selected by the sun’s elevation at the chosen coordinates. Change the hour and you change the design.</p>
+            <p>Leave the tab open and it will not chase the sun. Reload at a different hour and you will get a different page — same words, different light.</p>
+          </div>
+        </div>
+
+        <dl class="specs reveal">
+          <div class="specs__row">
+            <dt class="specs__key">Markup</dt>
+            <dd class="specs__value">Semantic HTML5, no framework</dd>
+          </div>
+          <div class="specs__row">
+            <dt class="specs__key">Styling</dt>
+            <dd class="specs__value">SCSS → CSS, one compiled file, zero runtime</dd>
+          </div>
+          <div class="specs__row">
+            <dt class="specs__key">Type</dt>
+            <dd class="specs__value">Palatino-adjacent serif, system UI sans, system mono</dd>
+          </div>
+          <div class="specs__row">
+            <dt class="specs__key">Astronomy</dt>
+            <dd class="specs__value">Solar altitude, computed client-side</dd>
+          </div>
+          <div class="specs__row">
+            <dt class="specs__key">Payload</dt>
+            <dd class="specs__value">Roughly 7 KB of CSS and 5 KB of JavaScript, gzipped</dd>
+          </div>
+          <div class="specs__row">
+            <dt class="specs__key">First load</dt>
+            <dd class="specs__value">About 18 KB over the wire, icons included</dd>
+          </div>
+          <div class="specs__row">
+            <dt class="specs__key">Access</dt>
+            <dd class="specs__value">WCAG 2.2 AA, keyboard-first, reduced-motion aware</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer__inner">
+      <div class="footer__brand">
+        <a class="wordmark" href="#top" aria-label="Half-Light — back to top">
+          <svg class="wordmark__mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.35"/>
+            <path d="M3.4 12a8.6 8.6 0 0 1 17.2 0z" fill="currentColor"/>
+            <path d="M1 12h22" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+          </svg>
+          <span class="wordmark__text">Half-Light</span>
+        </a>
+        <p class="footer__note">A field guide to the hours between day and night.</p>
+      </div>
+
+      <nav aria-label="Footer">
+        <ul class="footer__links" role="list">
+          <li><a href="#phases">Phases</a></li>
+          <li><a href="#notes">Field notes</a></li>
+          <li><a href="#studies">Sky studies</a></li>
+          <li><a href="#colophon">Colophon</a></li>
+        </ul>
+      </nav>
+
+      <p class="footer__legal">
+        <span>© 2026 Half-Light. Sun position computed on your device.</span>
+        <span>Built with HTML, CSS &amp; SCSS</span>
+      </p>
+    </div>
+  </footer>
+</body>
+</html>
