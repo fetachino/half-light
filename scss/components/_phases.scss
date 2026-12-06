@@ -1,0 +1,184 @@
+@use "../abstracts/mixins" as *;
+@use "../abstracts/tokens" as *;
+
+// A ruler for the sky: +6 degrees at the left, -18 at the right,
+// with a live marker that tracks the sun.
+.horizon {
+  position: relative;
+  margin-bottom: fluid(2rem, 3rem);
+  padding-top: 3.5rem;
+}
+
+.horizon__marker {
+  position: absolute;
+  top: 0;
+  left: clamp(0%, var(--marker-x, 50%), 100%);
+  width: 1px;
+  height: 3.5rem;
+  background: linear-gradient(180deg, transparent, var(--accent));
+  transition: left 520ms $ease;
+  pointer-events: none;
+
+  &::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 7px;
+    height: 7px;
+    margin-left: -3.5px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent);
+  }
+}
+
+.horizon__scale {
+  position: relative;
+  height: 1.75rem;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 34%, transparent);
+}
+
+// Five ticks, five labels, one loop. Positions derive from the scale,
+// so adding a boundary is a one-line change.
+@for $i from 1 through 5 {
+  .horizon__ticks span:nth-child(#{$i}),
+  .horizon__labels span:nth-child(#{$i}) {
+    left: #{($i - 1) * 25%};
+  }
+}
+
+.horizon__ticks span {
+  position: absolute;
+  top: 0;
+  width: 1px;
+  height: 0.5rem;
+  background: color-mix(in srgb, var(--ink) 26%, transparent);
+}
+
+.horizon__labels {
+  position: relative;
+}
+
+.horizon__labels span {
+  position: absolute;
+  top: 0.8rem;
+  transform: translateX(-50%);
+  @include eyebrow;
+  font-size: 0.625rem;
+  color: var(--muted);
+  white-space: nowrap;
+
+  &:first-child {
+    transform: none;
+  }
+
+  &:last-child {
+    transform: translateX(-100%);
+  }
+}
+
+// The six lights, as a ruled ledger.
+.phase-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--rule);
+}
+
+.phase {
+  position: relative;
+  display: grid;
+  gap: space(1) space(4);
+  padding-block: space(5);
+  border-bottom: 1px solid var(--rule);
+  transition: background-color 320ms $ease;
+
+  &:hover {
+    background-color: color-mix(in srgb, var(--surface) 55%, transparent);
+  }
+
+  // Phones: the numeral moves into the gutter beside the name, and the
+  // range and description stack under it.
+  @include mq-max("md") {
+    grid-template-columns: 2rem minmax(0, 1fr);
+    column-gap: space(4);
+    row-gap: 0.4rem;
+    align-items: baseline;
+  }
+
+  @include mq-max("md") {
+    .phase__index { grid-area: 1 / 1; padding-top: 0; }
+    .phase__name { grid-area: 1 / 2; }
+    .phase__range { grid-area: 2 / 2; }
+    .phase__desc { grid-area: 3 / 2; margin-top: 0.3rem; }
+  }
+
+  @include mq("md") {
+    grid-template-columns: 3.5rem minmax(9rem, 1fr) 7.5rem minmax(0, 1fr);
+    align-items: baseline;
+    column-gap: space(5);
+    row-gap: 0;
+  }
+}
+
+.phase__index {
+  @include eyebrow;
+  font-size: 0.625rem;
+  color: var(--muted);
+  padding-top: 0.35rem;
+}
+
+.phase__name {
+  font-size: var(--step-2);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.phase__live {
+  display: none;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.15rem 0.5rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: var(--pill);
+  font-family: var(--font-mono);
+  font-size: 0.5625rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  transform: translateY(-0.15em);
+
+  &::before {
+    content: "";
+    width: 0.3rem;
+    height: 0.3rem;
+    border-radius: 50%;
+    background: currentColor;
+  }
+}
+
+.phase[aria-current="true"] {
+  background-color: color-mix(in srgb, var(--surface) 70%, transparent);
+
+  .phase__live {
+    display: inline-flex;
+  }
+}
+
+.phase__range {
+  @include eyebrow;
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  padding-top: 0.2rem;
+}
+
+.phase__desc {
+  max-width: 46ch;
+  line-height: 1.6;
+  color: color-mix(in srgb, var(--ink) 80%, var(--bg));
+  font-size: 0.9375rem;
+}

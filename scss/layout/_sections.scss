@@ -1,0 +1,71 @@
+@use "../abstracts/mixins" as *;
+@use "../abstracts/tokens" as *;
+
+.section {
+  padding-block: fluid(3.5rem, 7rem);
+  border-top: 1px solid var(--rule);
+  scroll-margin-top: 4rem;
+}
+
+.section--last {
+  padding-bottom: fluid(4rem, 8rem);
+}
+
+.section-head {
+  display: grid;
+  gap: space(3);
+  max-width: 62rem;
+  margin-bottom: fluid(2.5rem, 4rem);
+
+  @include mq("lg") {
+    grid-template-columns: 15rem minmax(0, 1fr);
+    column-gap: space(7);
+    row-gap: space(4);
+    align-items: start;
+  }
+}
+
+.section-head__index {
+  @include eyebrow;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--muted);
+
+  &::before {
+    content: "";
+    width: 2.25rem;
+    height: 1px;
+    background: var(--accent);
+    flex: none;
+  }
+
+  @include mq("lg") {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    padding-top: 0.55rem;
+    align-self: start;
+  }
+}
+
+.section-head__title {
+  font-size: var(--step-4);
+  max-width: 24ch;
+
+  @include mq("lg") {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+.section-head__lede {
+  max-width: 56ch;
+  font-size: var(--step-1);
+  line-height: 1.62;
+  color: color-mix(in srgb, var(--ink) 74%, var(--bg));
+
+  @include mq("lg") {
+    grid-column: 2;
+    grid-row: 2;
+  }
+}

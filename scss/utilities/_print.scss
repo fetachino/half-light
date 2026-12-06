@@ -1,0 +1,42 @@
+// Print is a reading mode: no chrome, no atmosphere, just the words.
+
+@media print {
+  .site-header,
+  .site-footer,
+  .grain,
+  .hero__sun,
+  .hero__stars,
+  .readout,
+  .scrubber,
+  .skip-link,
+  .phase-chip {
+    display: none !important;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  .hero {
+    background-image: none !important;
+    border-bottom: 1px solid #ccc;
+  }
+
+  .section {
+    border-top: 1px solid #ddd;
+    padding-block: 1.5rem;
+    break-inside: avoid;
+  }
+
+  a {
+    color: #000 !important;
+    text-decoration: underline;
+  }
+
+  .plate__sky {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

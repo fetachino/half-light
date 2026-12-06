@@ -1,0 +1,118 @@
+@use "../abstracts/mixins" as *;
+@use "../abstracts/tokens" as *;
+
+.notes__grid {
+  display: grid;
+  gap: fluid(2.5rem, 3.5rem);
+
+  @include mq("lg") {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    column-gap: fluid(2.5rem, 4.5rem);
+    align-items: start;
+  }
+}
+
+.notes__aside {
+  display: grid;
+  gap: fluid(2rem, 2.5rem);
+  align-content: start;
+}
+
+.note {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: space(3);
+}
+
+.note__meta {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  @include eyebrow;
+  color: var(--muted);
+
+  &::before {
+    content: "";
+    width: 1.5rem;
+    height: 1px;
+    background: var(--accent);
+    flex: none;
+  }
+}
+
+.note__title {
+  font-size: var(--step-2);
+  max-width: 24ch;
+  font-style: italic;
+}
+
+.note--lead .note__title {
+  font-size: var(--step-3);
+  font-style: normal;
+  max-width: 20ch;
+}
+
+.note__body {
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  line-height: 1.75;
+  color: color-mix(in srgb, var(--ink) 84%, var(--bg));
+  max-width: 56ch;
+
+  > * + * {
+    margin-top: 0.85em;
+  }
+
+  em {
+    color: color-mix(in srgb, var(--ink) 94%, var(--bg));
+  }
+}
+
+// A serif drop cap, three lines deep, coloured with the hour.
+// Browsers that support initial-letter get exact optical alignment;
+// everything else falls back to a floated cap with a tuned line box.
+.note--lead .note__body > p:first-child::first-letter {
+  float: left;
+  margin-right: 0.08em;
+  margin-top: 0.14em;
+  font-family: var(--font-display);
+  font-size: 3.3em;
+  line-height: 1;
+  color: var(--accent);
+}
+
+@supports (initial-letter: 3) or (-webkit-initial-letter: 3) {
+  .note--lead .note__body > p:first-child::first-letter {
+    float: none;
+    margin: 0 0.08em 0 0;
+    font-size: inherit;
+    line-height: inherit;
+    -webkit-initial-letter: 3;
+    initial-letter: 3;
+  }
+}
+
+// On a phone the measure is too narrow to give three lines away to one
+// letter, so the paragraph simply starts with a large serif capital.
+@include mq-max("sm") {
+  .note--lead .note__body > p:first-child::first-letter {
+    float: none;
+    margin: 0;
+    font-size: inherit;
+    line-height: inherit;
+    color: inherit;
+    -webkit-initial-letter: normal;
+    initial-letter: normal;
+  }
+}
+
+.note__signature {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: space(2);
+  @include eyebrow;
+  font-size: 0.625rem;
+  color: var(--muted);
+}

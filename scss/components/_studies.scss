@@ -1,0 +1,114 @@
+@use "../abstracts/mixins" as *;
+@use "../abstracts/tokens" as *;
+
+.studies__grid {
+  display: grid;
+  gap: fluid(1.5rem, 2.25rem) fluid(1.25rem, 1.75rem);
+  grid-template-columns: 1fr;
+
+  @include mq("sm") {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include mq("lg") {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.study {
+  display: grid;
+  gap: space(3);
+  margin: 0;
+}
+
+.plate {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background-color: var(--surface);
+  isolation: isolate;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background-image: var(--grain);
+    background-size: 140px;
+    opacity: 0.16;
+    mix-blend-mode: overlay;
+    pointer-events: none;
+  }
+}
+
+.plate__sky {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  transition: transform 900ms $ease-out-expo;
+}
+
+.study:hover .plate__sky {
+  transform: scale(1.045);
+}
+
+// Six skies, painted with gradients only. No images, no requests.
+.plate__sky[data-sky="golden"] {
+  background-image:
+    radial-gradient(120% 70% at 62% 88%, #fbd9a0 0%, #f0ae6b 26%, rgba(240, 174, 107, 0) 62%),
+    linear-gradient(180deg, #5d6b8c 0%, #c89a86 38%, #eebc8c 66%, #f6ddb8 100%);
+}
+
+.plate__sky[data-sky="civil"] {
+  background-image:
+    radial-gradient(90% 60% at 30% 92%, #f2a98a 0%, rgba(242, 169, 138, 0) 60%),
+    linear-gradient(180deg, #2c3358 0%, #5a4a72 40%, #9e6480 66%, #e09c86 88%, #c4847e 100%);
+}
+
+.plate__sky[data-sky="nautical"] {
+  background-image:
+    radial-gradient(100% 55% at 72% 100%, #8a5c63 0%, rgba(138, 92, 99, 0) 55%),
+    linear-gradient(180deg, #0b1226 0%, #182446 45%, #2e3a63 70%, #6e5a72 92%, #5c556b 100%);
+}
+
+.plate__sky[data-sky="astronomical"] {
+  background-image:
+    radial-gradient(60% 40% at 50% 100%, #3a3550 0%, rgba(58, 53, 80, 0) 70%),
+    linear-gradient(180deg, #05070e 0%, #0b1222 50%, #141c33 80%, #1e2440 100%);
+}
+
+.plate__sky[data-sky="dawn"] {
+  background-image:
+    radial-gradient(80% 40% at 20% 100%, #b07a55 0%, rgba(176, 122, 85, 0) 60%),
+    linear-gradient(180deg, #101a30 0%, #1d2b4c 45%, #3e506f 75%, #9c8b84 100%);
+}
+
+.plate__sky[data-sky="moonrise"] {
+  background-image:
+    radial-gradient(circle at 74% 26%, #f4e7ce 0 4.5%, rgba(244, 231, 206, 0.28) 5.5%, rgba(244, 231, 206, 0) 22%),
+    linear-gradient(180deg, #070b16 0%, #0f1830 55%, #223050 100%);
+}
+
+.study__caption {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.study__no {
+  @include eyebrow;
+  font-size: 0.625rem;
+  color: var(--muted);
+}
+
+.study__title {
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  line-height: 1.25;
+}
+
+.study__meta {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--muted);
+}

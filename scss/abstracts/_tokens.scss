@@ -1,0 +1,53 @@
+// Design tokens: the single source of truth for spacing, type, motion.
+// Colour tokens live in `abstracts/_themes.scss`.
+
+@use "sass:map";
+@use "sass:math";
+
+/// Spacing scale. 4px base unit, named by step so markup stays honest.
+$spacing: (
+  "1": 0.25rem,
+  "2": 0.5rem,
+  "3": 0.75rem,
+  "4": 1rem,
+  "5": 1.5rem,
+  "6": 2rem,
+  "7": 3rem,
+  "8": 4rem,
+  "9": 6rem,
+  "10": 8rem,
+);
+
+@function space($step) {
+  $key: "#{$step}";
+  @if not map.has-key($spacing, $key) {
+    @error "Unknown spacing step `#{$step}`. Add it to $spacing first.";
+  }
+  @return map.get($spacing, $key);
+}
+
+$breakpoints: (
+  "sm": 40rem,
+  "md": 56rem,
+  "lg": 72rem,
+  "xl": 90rem,
+);
+
+@function breakpoint($name) {
+  @return map.get($breakpoints, $name);
+}
+
+/// Linear interpolation between two lengths across a viewport range.
+/// Returns a `clamp()` that never exceeds the design bounds.
+@function fluid($min, $max, $min-vw: 22.5rem, $max-vw: 90rem) {
+  $slope: math.div($max - $min, $max-vw - $min-vw);
+  $intercept: $min - $slope * $min-vw;
+  @return clamp(#{$min}, calc(#{$intercept} + #{$slope} * 100vw), #{$max});
+}
+
+/// Motion.
+$ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+$ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+$dur-fast: 160ms;
+$dur: 280ms;
+$dur-slow: 640ms;

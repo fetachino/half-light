@@ -1,0 +1,40 @@
+@use "../abstracts/tokens" as *;
+
+// Scroll reveals are opt-in: the `js` class is only added when scripts run,
+// so a broken script can never hide the content.
+html.js .reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 720ms $ease-out-expo,
+    transform 720ms $ease-out-expo;
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+html.js .reveal.is-in {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  html.js .reveal,
+  html.js .reveal.is-in {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}

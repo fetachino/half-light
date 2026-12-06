@@ -1,0 +1,160 @@
+@use "../abstracts/mixins" as *;
+@use "../abstracts/tokens" as *;
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  // A soft bloom low in the sky, held to the right of the text column, then
+  // the sky itself: cold overhead, warming as it reaches the horizon.
+  background-image:
+    radial-gradient(
+      80rem 34rem at 76% 98%,
+      color-mix(in srgb, var(--sky-horizon) 55%, transparent) 0%,
+      transparent 62%
+    ),
+    linear-gradient(
+      180deg,
+      var(--sky-top) 0%,
+      var(--sky-mid) 54%,
+      color-mix(in srgb, var(--sky-horizon) 42%, var(--bg)) 84%,
+      var(--bg) 100%
+    );
+
+  // On wide screens the sky runs under the header, which stays transparent
+  // until the reader scrolls away from the top.
+  @include mq("md") {
+    margin-top: calc(-1 * var(--header-h, 4.125rem));
+  }
+}
+
+// A canvas of stars, only visible once the sky is dark enough.
+.hero__stars {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  opacity: var(--stars);
+  pointer-events: none;
+}
+
+// The sun itself: a soft bloom the script moves with the clock.
+.hero__sun {
+  position: absolute;
+  left: var(--sun-x, 78%);
+  top: var(--sun-y, 62%);
+  z-index: -1;
+  width: min(52rem, 92vw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, var(--glow) 0%, transparent 62%);
+  opacity: var(--glow-opacity);
+  filter: blur(6px);
+  pointer-events: none;
+  transition: left 900ms $ease, top 900ms $ease;
+}
+
+.hero__inner {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  padding-block: fluid(3rem, 6rem) fluid(4rem, 7rem);
+
+  @include mq("md") {
+    padding-top: calc(var(--header-h, 4.125rem) + #{fluid(3rem, 6rem)});
+  }
+}
+
+.hero__eyebrow {
+  @include eyebrow;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--ink);
+  max-width: 100%;
+
+  &::before {
+    content: "";
+    width: 2.25rem;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.55;
+    flex: none;
+  }
+}
+
+.hero__title {
+  margin-top: space(5);
+  max-width: 15ch;
+  font-size: var(--step-6);
+  line-height: 0.94;
+  letter-spacing: -0.026em;
+
+  em {
+    font-style: italic;
+    letter-spacing: -0.01em;
+  }
+}
+
+.hero__lede {
+  margin-top: space(5);
+  max-width: 44ch;
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  line-height: 1.42;
+  color: var(--ink);
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: space(3) space(4);
+  margin-top: space(6);
+}
+
+.hero__meta {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-top: space(5);
+  @include eyebrow;
+  color: var(--ink);
+
+  &::before {
+    content: "";
+    width: 0.3rem;
+    height: 0.3rem;
+    margin-top: 0.5em;
+    border-radius: 50%;
+    background: var(--accent);
+    flex: none;
+  }
+}
+
+// Vertical margin label, a small editorial flourish on wide screens.
+.hero__aside {
+  display: none;
+
+  @include mq("xl") {
+    position: absolute;
+    right: calc(var(--gutter) * 0.5);
+    bottom: fluid(6rem, 9rem);
+    display: flex;
+    align-items: center;
+    gap: space(3);
+    writing-mode: vertical-rl;
+    @include eyebrow;
+    color: var(--ink);
+
+    &::after {
+      content: "";
+      width: 1px;
+      height: 4rem;
+      background: currentColor;
+      opacity: 0.5;
+    }
+  }
+}

@@ -1,0 +1,16 @@
+// The page grid: one container, one gutter, used everywhere.
+
+@use "../abstracts/tokens" as *;
+
+.shell {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+// Break the container without leaving the document flow.
+.bleed {
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
+}

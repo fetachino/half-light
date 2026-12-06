@@ -1,0 +1,151 @@
+// Palette plumbing.
+//
+// 1. Register the colour tokens so browsers can interpolate them.
+// 2. Ship a warm default (:root) so the page paints correctly before JS.
+// 3. Emit one scope per phase, generated from the Sass theme map.
+
+@use "sass:map";
+@use "../abstracts/themes" as themes;
+@use "../abstracts/tokens" as *;
+
+// Typed custom properties. Without this the palette would hard-cut
+// between phases; with it, the light changes like light does.
+@property --bg {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #f2e0c6;
+}
+
+@property --surface {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ead3b2;
+}
+
+@property --ink {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #1e1509;
+}
+
+@property --muted {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #5e4b33;
+}
+
+@property --rule {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(30, 21, 9, 0.16);
+}
+
+@property --accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #8a3a0c;
+}
+
+@property --sky-top {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #8d9ab8;
+}
+
+@property --sky-mid {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #d3a98f;
+}
+
+@property --sky-horizon {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #f6dcb6;
+}
+
+@property --glow {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(255, 202, 138, 0.85);
+}
+
+@property --glow-opacity {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
+@property --stars {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+:root {
+  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Times New Roman", serif;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI Variable Text", "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", "Cascadia Code", Menlo, Consolas, "Liberation Mono", monospace;
+
+  --container: 78rem;
+  --gutter: #{fluid(1.25rem, 2.5rem)};
+  --radius: 2px;
+  --pill: 999px;
+
+  // Fluid type scale.
+  --step--1: #{fluid(0.8125rem, 0.875rem)};
+  --step-0: #{fluid(1rem, 1.0625rem)};
+  --step-1: #{fluid(1.0625rem, 1.25rem)};
+  --step-2: #{fluid(1.375rem, 1.75rem)};
+  --step-3: #{fluid(1.625rem, 2.25rem)};
+  --step-4: #{fluid(2rem, 3.25rem)};
+  --step-5: #{fluid(2.5rem, 4.5rem)};
+  --step-6: #{fluid(2.875rem, 6.5rem)};
+
+  // Film-grain texture, inlined so the page stays a single request.
+  --grain: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22160%22 height=%22160%22%3E%3Cfilter id=%22n%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.85%22 numOctaves=%223%22 stitchTiles=%22stitch%22/%3E%3C/filter%3E%3Crect width=%22160%22 height=%22160%22 filter=%22url(%23n)%22/%3E%3C/svg%3E");
+
+  // Default palette before JS resolves the real sun.
+  @each $token, $value in map.get(themes.$themes, "golden") {
+    --#{$token}: #{$value};
+  }
+
+  color-scheme: var(--scheme);
+}
+
+// One scope per phase. Generated, never hand-maintained.
+@each $name, $tokens in themes.$themes {
+  [data-phase="#{$name}"] {
+    @each $token, $value in $tokens {
+      --#{$token}: #{$value};
+    }
+  }
+}
+
+html {
+  background-color: var(--bg);
+  transition:
+    --bg 520ms $ease,
+    --surface 520ms $ease,
+    --ink 520ms $ease,
+    --muted 520ms $ease,
+    --rule 520ms $ease,
+    --accent 520ms $ease,
+    --sky-top 700ms $ease,
+    --sky-mid 700ms $ease,
+    --sky-horizon 700ms $ease,
+    --glow 700ms $ease,
+    --glow-opacity 700ms $ease,
+    --stars 700ms $ease;
+}
+
+// Live scrubbing should feel direct, not laggy.
+html.is-scrubbing {
+  transition: none;
+}
+
+// The first palette must arrive without a fade: the default theme in the
+// HTML is only a placeholder for whatever the sun is actually doing.
+html.preload {
+  transition: none;
+}
