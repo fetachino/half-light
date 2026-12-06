@@ -6,6 +6,8 @@ Half-Light is a single static page about twilight. Its palette is not a style ch
 
 Open the page at noon and it is chalk and terracotta. Open it at nautical twilight and it is indigo and amber. Drag the sun across the day and every colour on the page moves with it.
 
+<img src="docs/preview.png" alt="The Half-Light hero at golden hour: a warm gradient sky behind a large serif headline reading “The light is never the same twice.”" width="100%">
+
 **Live:** <https://fetachino.github.io/half-light/>
 
 ## What is in here

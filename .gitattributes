@@ -2,3 +2,8 @@
 
 *.png binary
 *.ico binary
+
+# css/main.css is compiled from scss/ and minified. linguist treats minified
+# output as generated, so GitHub reports the hand-written languages (SCSS,
+# HTML, JavaScript) and leaves the build artifact out of the language bar.
+css/main.css linguist-generated=true
